@@ -23,7 +23,7 @@ def play(env, Q, max_steps=100):
 
     Returns:
         (float, list): total reward of the episode and the list of
-        rendered board strings with the agent cell in backticks.
+        rendered board strings with the agent cell in quotes.
     """
     total_rewards = 0
     rendered_outputs = []
@@ -45,12 +45,13 @@ def play(env, Q, max_steps=100):
 
 
 def format_render(rendered):
-    """Replace the ANSI highlight of the agent cell with backticks.
+    """Replace the ANSI highlight of the agent cell with quotes.
 
     Args:
         rendered (str): raw string returned by env.render().
 
     Returns:
-        str: the same board with the agent cell wrapped in backticks.
+        str: the same board with the agent cell wrapped in double
+        quotes.
     """
-    return rendered.replace('\x1b[41m', '`').replace('\x1b[0m', '`')
+    return rendered.replace('\x1b[41m', '"').replace('\x1b[0m', '"')

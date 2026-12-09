@@ -117,15 +117,15 @@ board state, including the final one.
 **Approach:** From the already-reset environment, loop: render the
 current board, take `np.argmax(Q[state])` (always exploit), step, and
 break on termination. One extra render after the loop captures the
-final state. The ANSI highlight of the agent cell is converted to
-backticks to match the expected transcript.
+final state. The ANSI highlight of the agent cell is converted to double
+quotes to match the expected transcript.
 
 **New techniques introduced:**
 
 | Technique | Purpose |
 |-----------|---------|
 | Render-before-step snapshots | First board shows the initial state with a blank action line |
-| ANSI → backtick cleanup | `env.render()` highlights the agent with escape codes; the expected format wraps the cell in backticks |
+| ANSI → quote cleanup | `env.render()` highlights the agent with escape codes; the expected format wraps the cell in `"..."` |
 
 > **Key takeaway:** With a converged Q-table the greedy policy is the
 > optimal policy — "learning" was in the values, not the policy.
