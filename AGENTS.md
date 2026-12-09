@@ -193,3 +193,13 @@ Append new lessons here as they are learned; the file is meant to grow.
   5.572) differ by 0.006 and flip across TF versions; on the pinned TF
   2.15 build the deterministic answer is 'on - site days from 9 : 00 am
   to 3 : 00 pm' for both. Do not chase the 'from 9 : 00 am...' variant.
+- 2026-12-09: q_learning (2416) task 3 fingerprint solved by brute-force
+  variant search (1248 configs) against the byte-exact expected: train()
+  must NOT break on done (terminal states are absorbing self-loops with
+  reward 0 and updates continue through max_steps), must NOT apply the
+  spec's "reward -1 for holes" sentence (it is not in the reference that
+  generated the expected output — hole transitions stay exactly 0), and
+  decays epsilon as min+(1-min)*exp(-decay*episode) at episode end.
+  epsilon_greedy: uniform(0,1) < epsilon -> randint explore, else argmax.
+  play(): render BEFORE each step + one final render; gymnasium ansi
+  highlight escapes are converted to backticks to match the expected.

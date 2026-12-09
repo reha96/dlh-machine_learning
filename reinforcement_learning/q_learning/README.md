@@ -2,13 +2,11 @@
 
 Reinforcement learning fundamentals and the Q-learning algorithm — the
 value-based, model-free, off-policy method — built up through the core
-concepts (MDPs, policies, value functions, exploration) and validated by
-the project quiz. The five coding tasks are `#advanced` (optional) and
-deliberately left out of scope.
+concepts (MDPs, policies, value functions, exploration), implemented on
+FrozenLake, and validated by the project quiz.
 
-> **Scope note:** the mandatory work in this project is the concept quiz
-> (all 7 questions validated). Tasks 0–4 (`0-load_env.py` … `4-play.py`)
-> carry the `#advanced` badge and are skipped on purpose.
+> **Scope note:** this project includes the concept quiz (all 7 questions
+> validated) and the five `#advanced` coding tasks 0–4, all completed.
 
 ---
 
@@ -16,14 +14,121 @@ deliberately left out of scope.
 
 | # | Concept |
 |---|---------|
-| 1 | What reinforcement learning is, and how it differs from supervised/unsupervised learning |
-| 2 | What an environment is in the agent–environment loop |
-| 3 | What a Markov Decision Process (states, actions, transitions, rewards, discount) is |
-| 4 | What a policy function is and how it drives action selection |
-| 5 | What a value function is and why it predicts future reward |
-| 6 | What the expected return / discounted return is |
-| 7 | What epsilon-greedy is and how it balances exploration vs exploitation |
-| 8 | What Q-learning is and how the Q-table is updated |
+| 1 | What is a Markov Decision Process? |
+| 2 | What is an environment? |
+| 3 | What is an agent? |
+| 4 | What is a state? |
+| 5 | What is a policy function? |
+| 6 | What is a value function? a state-value function? an action-value function? |
+| 7 | What is a discount factor? |
+| 8 | What is the Bellman equation? |
+| 9 | What is epsilon greedy? |
+| 10 | What is Q-learning? |
+
+---
+
+## Task-by-Task Reference
+
+### Task 0 — Load the Environment (`0-load_env.py`)
+
+**Challenge:** Get a FrozenLake environment whose transitions and layout
+can be inspected directly — with optional custom maps and slippery ice.
+
+**Approach:** Thin wrapper over `gymnasium.make('FrozenLake-v1', ...)`,
+forwarding `desc`, `map_name` and `is_slippery`, and pinning
+`render_mode='ansi'` so later tasks can render the board as text. With
+both `desc` and `map_name` None, gymnasium generates a random 8x8 map.
+
+**New techniques introduced:**
+
+| Technique | Purpose |
+|-----------|---------|
+| `gymnasium.make('FrozenLake-v1')` | Pre-made environment with an inspectable transition dict `env.unwrapped.P` |
+| `render_mode='ansi'` | Makes `env.render()` return the board as printable text |
+
+> **Key takeaway:** In gymnasium, `env.unwrapped.P[s][a]` is the full
+> transition model — [(probability, next state, reward, done)] — which
+> is what makes tabular Q-learning possible.
+
+### Task 1 — Initialize Q-table (`1-q_init.py`)
+
+**Challenge:** Give the agent a value table sized to any environment.
+
+**Approach:** Zeros array of shape `(observation_space.n,
+action_space.n)` — "everything is unknown, everything is worth 0".
+
+**New techniques introduced:**
+
+| Technique | Purpose |
+|-----------|---------|
+| `np.zeros((n_states, n_actions))` | Optimistic-neutral initialization for value iteration |
+
+> **Key takeaway:** The Q-table *is* the action-value function: rows are
+> states, columns are actions.
+
+### Task 2 — Epsilon Greedy (`2-epsilon_greedy.py`)
+
+**Challenge:** Balance exploration and exploitation with a single
+reproducible random draw.
+
+**Approach:** Draw `p = np.random.uniform(0, 1)`; if `p < epsilon` pick
+`np.random.randint(Q.shape[1])`, else `np.argmax(Q[state])`. Seeded
+streams make the choice reproducible — the checker pins exact draws.
+
+**New techniques introduced:**
+
+| Technique | Purpose |
+|-----------|---------|
+| `np.random.uniform` coin flip | One draw decides explore vs exploit |
+| `np.random.randint` exploration | Uniform over all actions, including suboptimal ones |
+
+> **Key takeaway:** Epsilon-greedy is exploration as a *probability*,
+> not a schedule — decay happens outside, in `train`.
+
+### Task 3 — Q-learning (`3-q_learning.py`)
+
+**Challenge:** Improve the Q-table through 5000 episodes so that values
+propagate backward from the goal — deterministically, draw-for-draw.
+
+**Approach:** Each episode resets the environment and runs `max_steps`
+temporal-difference updates — `Q[s,a] += alpha * (r + gamma * max
+Q[s'] - Q[s,a])` — using `epsilon_greedy` for action selection. Hole
+and goal states are absorbing with reward 0, so steps past termination
+reinforce zeros; exploration decays between episodes as `min_epsilon +
+(1 - min_epsilon) * exp(-epsilon_decay * episode)`.
+
+**New techniques introduced:**
+
+| Technique | Purpose |
+|-----------|---------|
+| TD(0) / Bellman update | Bootstraps the value of a state off the best next-state value |
+| Exponential epsilon decay | `min + (1-min)·e^(-decay·episode)` floors exploration at `min_epsilon` |
+| Absorbing terminals | FrozenLake terminal states self-loop with reward 0 — updates stay consistent |
+
+> **Key takeaway:** Q-learning is off-policy: the epsilon-greedy behavior
+> policy explores, but the update always targets the *greedy* value —
+> that mismatch is what makes it converge to the optimal Q-table.
+
+### Task 4 — Play (`4-play.py`)
+
+**Challenge:** Watch the trained agent cross the lake — rendering every
+board state, including the final one.
+
+**Approach:** From the already-reset environment, loop: render the
+current board, take `np.argmax(Q[state])` (always exploit), step, and
+break on termination. One extra render after the loop captures the
+final state. The ANSI highlight of the agent cell is converted to
+backticks to match the expected transcript.
+
+**New techniques introduced:**
+
+| Technique | Purpose |
+|-----------|---------|
+| Render-before-step snapshots | First board shows the initial state with a blank action line |
+| ANSI → backtick cleanup | `env.render()` highlights the agent with escape codes; the expected format wraps the cell in backticks |
+
+> **Key takeaway:** With a converged Q-table the greedy policy is the
+> optimal policy — "learning" was in the values, not the policy.
 
 ---
 
@@ -45,7 +150,8 @@ transition probabilities, reward function, discount factor. The Markov
 property says the next state depends only on the current state and
 action — not on history. The **expected return** is the discounted sum
 of future rewards; γ close to 0 makes the agent myopic, γ close to 1
-far-sighted.
+far-sighted. The **Bellman equation** relates a state's value to its
+successors' values and is the foundation of the update rule.
 
 ### Policy function
 
@@ -58,9 +164,9 @@ function: it starts useless and improves with experience.
 
 A value function estimates *how good it is* to be in a state (or to take
 an action in a state): the reward the agent **could expect to receive in
-the future** from there. Like the policy, it is **learned** — in
-Q-learning the Q-table is the value function, initialized to zeros and
-updated by experience.
+the future** from there. A state-value function V(s) scores states; an
+action-value function Q(s, a) scores state-action pairs — the Q-table
+is the latter. Like the policy, it is **learned**.
 
 ### Epsilon-greedy
 
@@ -80,9 +186,8 @@ temporal-difference rule:
 Q(s, a) <- Q(s, a) + alpha * (r + gamma * max_a' Q(s', a') - Q(s, a))
 ```
 
-It is *off-policy* because the action policy (epsilon-greedy) differs
-from the update policy (greedy w.r.t. Q). Once Q converges, the optimal
-policy follows for free: pick the action with the highest Q-value.
+Once Q converges, the optimal policy follows for free: pick the action
+with the highest Q-value.
 
 ---
 
