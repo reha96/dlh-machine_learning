@@ -4,7 +4,7 @@
 The module exposes load_frozen_lake(), a thin wrapper around the
 pre-made FrozenLake-v1 environment rendered as ansi text.
 """
-import gymnasium
+import gymnasium as gym
 
 
 def load_frozen_lake(desc=None, map_name=None, is_slippery=False):
@@ -23,6 +23,6 @@ def load_frozen_lake(desc=None, map_name=None, is_slippery=False):
         gymnasium.Env: the frozen lake environment, rendered as ansi.
     """
     # render_mode="ansi" makes env.render() return the board as text
-    env = gymnasium.make('FrozenLake-v1', desc=desc, map_name=map_name,
-                         is_slippery=is_slippery, render_mode='ansi')
+    env = gym.make('FrozenLake-v1', desc=desc, map_name=map_name,
+                   is_slippery=is_slippery, render_mode='ansi')
     return env
