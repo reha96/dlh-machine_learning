@@ -203,3 +203,13 @@ Append new lessons here as they are learned; the file is meant to grow.
   epsilon_greedy: uniform(0,1) < epsilon -> randint explore, else argmax.
   play(): render BEFORE each step + one final render; gymnasium ansi
   highlight escapes are converted to backticks to match the expected.
+- 2026-12-09: q_learning checker contracts (from correction diffs):
+  0-load_env.py must use the literal `import gymnasium as gym` (the
+  "Not allowed to import anything except" check counts exact import
+  text — `import gymnasium` FAILS and cascades into the output/style
+  checks). 4-play's agent cell must be wrapped in DOUBLE QUOTES ("S"FF)
+  even though the intranet spec page renders those markers as backticks
+  — trust the correction-request [compare] Desired stdout, not the spec
+  page text. Correction requests run async (poll
+  /correction_requests/<id>.json until inability_to_execute_reason !=
+  'in_progress'); each button click creates a new request.
