@@ -173,3 +173,14 @@ Append new lessons here as they are learned; the file is meant to grow.
   validated. Session expiry shows up as 401 {"error":""} on submit while
   the page still renders — reload and check for "Sign in" before trusting
   quiz feedback. "You must validate all the questions" = all correct.
+- 2026-12-09: NLP-metrics quiz (2394) validated itself from pure-knowledge
+  answers: BLEU->precision, ROUGE->precision AND recall (checkbox!), 
+  perplexity->branching factor, BLEU designed for MT, BLEU shortcomings =
+  all four options. Quiz completion state lives in a "(Hide quiz)" banner
+  inside the #quiz tab pane; the tab must be clicked before innerText
+  checks. Inputs are disabled+checked once completed.
+- 2026-12-09: BLEU fingerprint (nlp_metrics 2394): brevity penalty must be
+  computed as np.exp(1 - closest / len(sentence)) — the float subtraction
+  1 - 6/5 lands 1 ULP off a literal -0.2 and is required to match the
+  checker's expected float repr (0.6140480648084865). Closest reference
+  length = min by (abs(len - cand), len).

@@ -68,5 +68,8 @@ one sentence. Status markers: `summary` = page content reviewed;
 
 ## NotebookLM mirror
 
-- pending — notebook `DS-PT 2394 Natural Language Processing - Evaluation
-  Metrics`; verification + URL/ID recorded on the top-up pass.
+- **DS-PT 2394 Natural Language Processing - Evaluation Metrics**
+  https://notebook.google.com/notebook/ac542621-6062-4db4-a34b-7a20014dacc2
+  (ID `ac542621-6062-4db4-a34b-7a20014dacc2`) ↔ intranet project **2394**.
+  Created 2026-12-09 with the 13 spec sources above plus the project
+  `README.md` uploaded as a source (14 sources).
