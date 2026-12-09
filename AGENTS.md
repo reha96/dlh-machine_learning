@@ -184,3 +184,12 @@ Append new lessons here as they are learned; the file is meant to grow.
   1 - 6/5 lands 1 ULP off a literal -0.2 and is required to match the
   checker's expected float repr (0.6140480648084865). Closest reference
   length = min by (abs(len - cand), len).
+- 2026-12-09: qa_bot (2361) contracts: task 4's public function must be
+  named question_answer(corpus_path) (4-main imports that name); the
+  unanswerable case is a DEGENERATE SPAN (end argmax < start argmax ->
+  empty string -> return None -> "Sorry, I do not understand your
+  question."). Spec expected outputs for 0-main vs 2-main are mutually
+  inconsistent on purpose: the top-2 start logits ('on' 5.578 vs 'from'
+  5.572) differ by 0.006 and flip across TF versions; on the pinned TF
+  2.15 build the deterministic answer is 'on - site days from 9 : 00 am
+  to 3 : 00 pm' for both. Do not chase the 'from 9 : 00 am...' variant.
