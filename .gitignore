@@ -24,3 +24,5 @@ unsupervised_learning/gan/generator.h5
 unsupervised_learning/gan/discriminator.h5
 # private memory: OpenWork chat attachments/inbox — never commit
 .opencode/openwork/
+rl-venv/
+myenv/
