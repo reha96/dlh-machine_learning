@@ -165,3 +165,11 @@ Append new lessons here as they are learned; the file is meant to grow.
   truncated Medium URL (`...glove-51` → 404; real id `51339db89639`, recovered
   via the Wayback CDX API) and an "ELMo (website)" label pointing at a GitHub
   model zoo. Flag both in `RESOURCES.md`.
+- 2026-12-09: intranet "quiz" projects (Q-learning 2416) gate the task
+  list behind a validated quiz: "Submit answers" posts to
+  /projects/<id>/submit_quiz.json and grades SERVER-side per question
+  (response: {"success":..., "wrong_answers":[ids]}). Wrong questions get
+  class "wrong" and can be retried; answers live only client-side until
+  validated. Session expiry shows up as 401 {"error":""} on submit while
+  the page still renders — reload and check for "Sign in" before trusting
+  quiz feedback. "You must validate all the questions" = all correct.
